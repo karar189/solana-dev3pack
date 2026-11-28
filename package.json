@@ -1,0 +1,16 @@
+{
+  "name": "scout-wallet",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/bait-site",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:bait": "npm --prefix apps/bait-site run dev",
+    "build": "npm --prefix apps/web run build",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

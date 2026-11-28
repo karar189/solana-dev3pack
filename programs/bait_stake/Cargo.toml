@@ -1,0 +1,17 @@
+[package]
+name = "bait_stake"
+version = "0.1.0"
+description = "Demo staking program with a hidden drain path (sync_position)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "bait_stake"
+
+[features]
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+# Anchor deps pinned when implementing

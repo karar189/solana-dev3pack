@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+:root {
+  --scout-bg: #0b0f0c;
+  --scout-fg: #e8efe6;
+  --scout-safe: #3d9a6a;
+  --scout-caution: #c4a035;
+  --scout-danger: #c44b3d;
+  --scout-line: #1c2a20;
+  --scout-muted: #8a9a8c;
+  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-display);
+  background: var(--scout-bg);
+  color: var(--scout-fg);
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,9 @@
+# Scaffold placeholder — wire when bait_stake / scout_registry are implemented.
+[workspace]
+members = [
+  "programs/bait_stake",
+  "programs/scout_registry",
+]
+
+[provider]
+cluster = "devnet"

@@ -1,0 +1,12 @@
+[package]
+name = "scout-scan"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Scaffold only — pin versions when implementing:
+# axum, tokio, serde, serde_json, litesvm, solana-sdk, reqwest, etc.
+
+[[bin]]
+name = "scout-scan"
+path = "src/main.rs"

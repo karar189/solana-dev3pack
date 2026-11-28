@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.DS_Store
+.env
+.env.local
+*.log
+.turbo/
+coverage/
+target/
+.anchor/
+test-ledger/
+.idea/
+.vscode/
+*.tsbuildinfo
+apps/web/dist/
+apps/bait-site/dist/

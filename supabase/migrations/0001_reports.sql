@@ -1,0 +1,13 @@
+-- Scaffold: scan report cache
+-- CREATE TABLE reports (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   program_id text NOT NULL,
+--   program_data_hash text NOT NULL,
+--   report_hash text NOT NULL,
+--   safe_count int NOT NULL DEFAULT 0,
+--   caution_count int NOT NULL DEFAULT 0,
+--   danger_count int NOT NULL DEFAULT 0,
+--   uri text,
+--   created_at timestamptz NOT NULL DEFAULT now()
+-- );
+-- CREATE UNIQUE INDEX reports_program_hash_idx ON reports (program_id, program_data_hash);

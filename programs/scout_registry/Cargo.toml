@@ -1,0 +1,17 @@
+[package]
+name = "scout_registry"
+version = "0.1.0"
+description = "Optional on-chain scan report registry"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "scout_registry"
+
+[features]
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+# Anchor deps pinned when implementing
