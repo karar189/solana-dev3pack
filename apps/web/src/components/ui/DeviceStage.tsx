@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { BatteryFull, Signal, Wifi } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, BatteryFull, Signal, Wifi } from 'lucide-react'
 
 /**
  * On desktop the app renders inside a centred phone mockup.
@@ -8,7 +9,7 @@ import { BatteryFull, Signal, Wifi } from 'lucide-react'
 export function DeviceStage({ children }: { children: ReactNode }) {
   return (
     <div className="sc-stage">
-      <aside className="sc-stage-side is-left" aria-hidden="true">
+      <aside className="sc-stage-side is-left">
         <p className="sc-eyebrow">
           <span className="sc-cross">+</span>Mobile preview
         </p>
@@ -18,6 +19,9 @@ export function DeviceStage({ children }: { children: ReactNode }) {
           <span>Sign second.</span>
         </h2>
         <p>Scout is a Solana wallet that simulates every transaction before you sign it.</p>
+        <Link to="/" className="sc-text-link">
+          <ArrowLeft size={13} /> Back to site
+        </Link>
       </aside>
 
       <div className="sc-phone">

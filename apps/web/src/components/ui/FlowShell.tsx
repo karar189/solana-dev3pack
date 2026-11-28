@@ -9,7 +9,7 @@ export function FlowShell() {
   return (
     <>
       <header className="sc-appbar">
-        <Link to="/" className="sc-back">
+        <Link to="/wallet" className="sc-back">
           <ChevronLeft size={18} /> Back
         </Link>
         <AppBrand />

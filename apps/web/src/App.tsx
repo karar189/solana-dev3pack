@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { DeviceStage } from './components/ui/DeviceStage'
 import { FlowShell } from './components/ui/FlowShell'
 import { Shell } from './components/ui/Shell'
@@ -14,9 +14,18 @@ import { WalletHomeScreen } from './screens/WalletHome/WalletHomeScreen'
 export default function App() {
   return (
     <BrowserRouter>
-      <DeviceStage>
-        <Routes>
-          <Route index element={<LandingScreen />} />
+      <Routes>
+        {/* Marketing site: normal desktop page */}
+        <Route index element={<LandingScreen />} />
+
+        {/* The app itself always renders inside the phone mockup */}
+        <Route
+          element={
+            <DeviceStage>
+              <Outlet />
+            </DeviceStage>
+          }
+        >
           <Route element={<FlowShell />}>
             <Route path="/onboarding" element={<OnboardingScreen />} />
             <Route path="/unlock" element={<DecoyUnlockScreen />} />
@@ -28,9 +37,9 @@ export default function App() {
             <Route path="/signing" element={<SigningGuardScreen />} />
             <Route path="/confidential" element={<ConfidentialSendScreen />} />
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </DeviceStage>
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   )
 }

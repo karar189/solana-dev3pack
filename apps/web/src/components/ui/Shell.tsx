@@ -13,7 +13,7 @@ const tabs: { to: string; label: string; icon: LucideIcon }[] = [
 
 export function AppBrand() {
   return (
-    <Link to="/" className="sc-appbar-brand" aria-label="Scout welcome">
+    <Link to="/wallet" className="sc-appbar-brand" aria-label="Scout wallet home">
       <ScoutMark />
       <span>
         scout<span className="sc-logo-slash">/</span>
