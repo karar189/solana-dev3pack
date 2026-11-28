@@ -1,37 +1,69 @@
-import { Outlet, NavLink } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Compass, EyeOff, FileSearch, Info, Lock, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { ScoutMark } from './Logo'
+import { useScrollReset } from './useScrollReset'
 
-const links = [
-  { to: '/onboarding', label: 'Onboarding' },
-  { to: '/wallet', label: 'Wallet' },
-  { to: '/browser', label: 'Browser' },
-  { to: '/report', label: 'Report' },
-  { to: '/signing', label: 'Signing' },
-  { to: '/confidential', label: 'Confidential' },
-  { to: '/unlock', label: 'Unlock' },
+const tabs: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: '/wallet', label: 'Wallet', icon: Wallet },
+  { to: '/browser', label: 'Browse', icon: Compass },
+  { to: '/report', label: 'Report', icon: FileSearch },
+  { to: '/signing', label: 'Guard', icon: ShieldCheck },
+  { to: '/confidential', label: 'Private', icon: EyeOff },
 ]
 
-export function Shell() {
+export function AppBrand() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="border-b border-[var(--scout-line)] px-6 py-4 flex items-center justify-between gap-4">
-        <div className="font-semibold tracking-wide">SCOUT</div>
-        <nav className="flex flex-wrap gap-3 text-sm text-[var(--scout-muted)]">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                isActive ? 'text-[var(--scout-fg)]' : 'hover:text-[var(--scout-fg)]'
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
+    <Link to="/" className="sc-appbar-brand" aria-label="Scout welcome">
+      <ScoutMark />
+      <span>
+        scout<span className="sc-logo-slash">/</span>
+      </span>
+    </Link>
+  )
+}
+
+/** Main tabbed app: top app bar, scrolling content, bottom tab bar. */
+export function Shell() {
+  const scrollRef = useScrollReset<HTMLDivElement>()
+
+  return (
+    <>
+      <header className="sc-appbar">
+        <AppBrand />
+        <div className="sc-appbar-right">
+          <span className="sc-network">
+            <span />
+            DEVNET
+          </span>
+          <Link to="/unlock" className="sc-round-btn" aria-label="Lock wallet">
+            <Lock size={15} />
+          </Link>
+        </div>
       </header>
-      <main className="flex-1 px-6 py-8">
-        <Outlet />
-      </main>
-    </div>
+
+      <div className="sc-scroll" ref={scrollRef}>
+        <div className="sc-content">
+          <p className="sc-demo-pill">
+            <Info size={11} /> SAMPLE DATA · NOT LIVE DEVNET
+          </p>
+          <Outlet />
+          <footer className="sc-footer">
+            <span>SCOUT WALLET · SOLANA DEV3PACK</span>
+            <span>CAPABILITY, NOT INTENT</span>
+          </footer>
+        </div>
+      </div>
+
+      <nav className="sc-tabbar" aria-label="Main">
+        {tabs.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to}>
+            <span>
+              <Icon size={18} />
+            </span>
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
   )
 }

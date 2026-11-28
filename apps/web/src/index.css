@@ -1,15 +1,52 @@
 @import 'tailwindcss';
 
+/* Design language ported from Monad_Devcon (merge/pay):
+   ivory + ink base, purple primary, acid-yellow highlight,
+   Space Grotesk display / DM Sans body / IBM Plex Mono labels,
+   hard ink borders with offset shadows. */
+@theme inline {
+  --color-background: #f7f5ef;
+  --color-foreground: #19171d;
+  --color-primary: #7446ff;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f3ff65;
+  --color-secondary-foreground: #19171d;
+  --color-muted: #ece9e2;
+  --color-muted-foreground: #66616d;
+  --color-border: #d6d3cd;
+  --color-destructive: #af3737;
+  --font-display: 'Space Grotesk Variable', sans-serif;
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
 :root {
-  --scout-bg: #0b0f0c;
-  --scout-fg: #e8efe6;
-  --scout-safe: #3d9a6a;
-  --scout-caution: #c4a035;
-  --scout-danger: #c44b3d;
-  --scout-line: #1c2a20;
-  --scout-muted: #8a9a8c;
-  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ivory: #f7f5ef;
+  --ink: #19171d;
+  --purple: #7446ff;
+  --purple-soft: #e9e1fc;
+  --yellow: #f3ff65;
+  --muted: #66616d;
+  --stroke: #d6d3cd;
+  --panel: #eeece6;
+
+  /* Scout risk buckets mapped onto Monad status palette */
+  --scout-safe: #2f8a45;
+  --scout-safe-bg: #e4f1e2;
+  --scout-caution: #c9782a;
+  --scout-caution-bg: #fff0df;
+  --scout-danger: #af3737;
+  --scout-danger-bg: #fbe4e1;
+
+  --radius-md: 6px;
+  --radius-pill: 20px;
+
+  font-family: 'DM Sans Variable', sans-serif;
+  color: var(--ink);
+  background: var(--ivory);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -24,8 +61,58 @@ body,
 
 body {
   margin: 0;
-  font-family: var(--font-display);
-  background: var(--scout-bg);
-  color: var(--scout-fg);
-  -webkit-font-smoothing: antialiased;
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Space Grotesk Variable', sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
