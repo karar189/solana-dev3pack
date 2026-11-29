@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Compass, EyeOff, FileSearch, Lock, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { Check, Compass, Copy, EyeOff, FileSearch, Lock, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { ScoutMark } from './Logo'
 import { useScrollReset } from './useScrollReset'
 import { useSession } from '../../lib/wallet/session'
@@ -29,6 +30,14 @@ export function Shell() {
   const scrollRef = useScrollReset<HTMLDivElement>()
   const { status, keypair, lock } = useSession()
   const navigate = useNavigate()
+  const [copied, setCopied] = useState(false)
+
+  const copyAddress = async () => {
+    if (!keypair) return
+    await navigator.clipboard.writeText(keypair.publicKey.toBase58()).catch(() => {})
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
 
   if (status === 'loading') return <div className="sc-scroll" />
   if (status === 'no-vault') return <Navigate to="/onboarding" replace />
@@ -39,10 +48,15 @@ export function Shell() {
       <header className="sc-appbar">
         <AppBrand />
         <div className="sc-appbar-right">
-          <span className="sc-network" title={keypair.publicKey.toBase58()}>
-            <span />
-            {shortAddress(keypair.publicKey.toBase58())}
-          </span>
+          <button
+            className="sc-network sc-network-copy"
+            title={`Copy ${keypair.publicKey.toBase58()}`}
+            onClick={() => void copyAddress()}
+          >
+            <span className="sc-network-dot" />
+            {copied ? 'copied' : shortAddress(keypair.publicKey.toBase58())}
+            {copied ? <Check size={12} /> : <Copy size={12} />}
+          </button>
           <button
             className="sc-round-btn"
             aria-label="Lock wallet"

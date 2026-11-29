@@ -1355,3 +1355,56 @@ a.sc-row {
 .sc-chips button.is-active {
   background: var(--yellow);
 }
+
+.sc-frame-blocked {
+  height: auto;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 32px 22px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.sc-frame-blocked > svg {
+  color: var(--muted);
+}
+.sc-frame-blocked strong {
+  font-family: 'Space Grotesk Variable', sans-serif;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.sc-frame-blocked p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 320px;
+}
+.sc-frame-note {
+  border-top: 1px solid var(--stroke);
+  padding-top: 14px;
+  margin-top: 6px;
+}
+
+
+/* tap-to-copy address pill in the app bar */
+.sc-network-copy {
+  background: none;
+  border: 1px solid var(--ink);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sc-network-copy:hover {
+  background: var(--yellow);
+}
+.sc-network-dot {
+  height: 6px;
+  width: 6px;
+  background: var(--purple);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}

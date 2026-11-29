@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, FileSearch, Globe, Lock, LockOpen, RotateCw, ScanSearch, X } from 'lucide-react'
+import { ArrowUpRight, FileSearch, Globe, Lock, LockOpen, MonitorX, RotateCw, ScanSearch, X } from 'lucide-react'
 import { VersionedTransaction } from '@solana/web3.js'
 import { pageMotion } from '../../lib/motion'
 import { Status } from '../../components/ui/PageHeading'
@@ -182,7 +182,34 @@ export function BrowserScreen() {
       </form>
       {urlError ? <p className="sc-neg" style={{ fontSize: 12, marginBottom: 10 }}>{urlError}</p> : null}
 
-      {page ? (
+      {!page ? (
+        <div className="sc-panel" style={{ fontSize: 12, lineHeight: 1.7 }}>
+          The demo bait site runs at <span className="mono">{DEFAULT_URL}</span> (<span className="mono">npm run dev:bait</span>).
+          Its “Claim rewards” button is a hidden drain — open it and try.
+        </div>
+      ) : scan && scan.framable === false ? (
+        <div className="sc-frame sc-frame-blocked">
+          <MonitorX size={30} />
+          <strong>{host} can’t be shown inside Scout.</strong>
+          <p>
+            It blocks being embedded in another page (an <span className="mono">X-Frame-Options</span> /{' '}
+            <span className="mono">frame-ancestors</span> header), like most live sites. Scout still scanned it
+            server-side — the verdict and findings on the right are real.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link to="/report" className="sc-btn sc-btn-hard">
+              <FileSearch size={14} /> See the report
+            </Link>
+            <a href={page.href} target="_blank" rel="noreferrer" className="sc-btn sc-btn-outline">
+              Open in a new tab <ArrowUpRight size={14} />
+            </a>
+          </div>
+          <p className="sc-frame-note">
+            Live connect & sign in this browser work on sites built for Scout’s wallet bridge — try the demo bait
+            site at <span className="mono">{DEFAULT_URL}</span>.
+          </p>
+        </div>
+      ) : (
         <div className="sc-frame">
           <iframe
             key={frameKey}
@@ -192,11 +219,6 @@ export function BrowserScreen() {
             sandbox="allow-scripts allow-same-origin allow-forms"
             referrerPolicy="no-referrer"
           />
-        </div>
-      ) : (
-        <div className="sc-panel" style={{ fontSize: 12, lineHeight: 1.7 }}>
-          The demo bait site runs at <span className="mono">{DEFAULT_URL}</span> (<span className="mono">npm run dev:bait</span>).
-          Its “Claim rewards” button is a hidden drain — open it and try.
         </div>
       )}
 

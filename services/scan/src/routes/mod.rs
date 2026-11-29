@@ -173,6 +173,7 @@ async fn scan(State(s): State<Arc<AppState>>, Json(req): Json<ScanRequest>) -> R
         cluster: s.cluster.clone(),
         scanned_at: now,
         copy_by: copy_by.to_string(),
+        framable: crawl.framable,
     };
     s.reports.lock().unwrap().insert(id, report.clone());
     Json(report).into_response()

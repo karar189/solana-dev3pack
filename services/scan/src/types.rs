@@ -69,6 +69,8 @@ pub struct ScanReport {
     pub scanned_at: u64,
     /// "grok" if explanations were reworded by the LLM, else "rules".
     pub copy_by: String,
+    /// False when the site forbids iframe embedding (cannot be previewed inline).
+    pub framable: bool,
 }
 
 #[derive(Deserialize)]

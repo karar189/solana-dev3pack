@@ -24,6 +24,9 @@ static BASE58: LazyLock<Regex> =
 
 pub struct Crawl {
     pub origin: String,
+    /// False when the page forbids being shown inside another page
+    /// (X-Frame-Options / CSP frame-ancestors) — i.e. not previewable in an iframe.
+    pub framable: bool,
     pub files: Vec<String>,
     /// address -> first file it was seen in
     pub addresses: BTreeMap<String, String>,
@@ -45,7 +48,7 @@ fn first_party(base: &Url, raw: &str) -> Option<Url> {
 }
 
 pub async fn crawl(client: &reqwest::Client, page: &Url) -> Result<Crawl, String> {
-    let html = fetch(client, page).await.map_err(|e| format!("Could not load {page}: {e}"))?;
+    let (html, framable) = fetch_page(client, page).await.map_err(|e| format!("Could not load {page}: {e}"))?;
     let mut corpus = String::new();
     let mut files = vec![page.path().to_string()];
     let mut addresses = BTreeMap::new();
@@ -82,7 +85,7 @@ pub async fn crawl(client: &reqwest::Client, page: &Url) -> Result<Crawl, String
         corpus.push('\n');
     }
 
-    Ok(Crawl { origin: page.origin().ascii_serialization(), files, addresses, corpus })
+    Ok(Crawl { origin: page.origin().ascii_serialization(), framable, files, addresses, corpus })
 }
 
 /// Fold extra rendered text (e.g. a Firecrawl scrape) into an existing crawl:
@@ -104,8 +107,19 @@ fn collect(text: &str, file: &str, out: &mut BTreeMap<String, String>) {
 }
 
 async fn fetch(client: &reqwest::Client, url: &Url) -> Result<String, reqwest::Error> {
+    Ok(fetch_page(client, url).await?.0)
+}
+
+/// Fetch a URL and report whether its headers allow embedding in an iframe.
+async fn fetch_page(client: &reqwest::Client, url: &Url) -> Result<(String, bool), reqwest::Error> {
     let res = client.get(url.clone()).timeout(Duration::from_secs(10)).send().await?.error_for_status()?;
+    let headers = res.headers();
+    let xfo = headers.get("x-frame-options").and_then(|v| v.to_str().ok()).map(|s| s.to_ascii_lowercase());
+    let csp = headers.get("content-security-policy").and_then(|v| v.to_str().ok()).map(|s| s.to_ascii_lowercase());
+    let blocked_by_xfo = matches!(xfo.as_deref(), Some(v) if v.contains("deny") || v.contains("sameorigin"));
+    let blocked_by_csp = matches!(&csp, Some(c) if c.contains("frame-ancestors") && !c.contains("frame-ancestors *") && !c.contains("frame-ancestors 'self' http"));
+    let framable = !(blocked_by_xfo || blocked_by_csp);
     let bytes = res.bytes().await?;
     let slice = &bytes[..bytes.len().min(MAX_FILE_BYTES)];
-    Ok(String::from_utf8_lossy(slice).into_owned())
+    Ok((String::from_utf8_lossy(slice).into_owned(), framable))
 }
