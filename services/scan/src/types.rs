@@ -67,6 +67,8 @@ pub struct ScanReport {
     pub files_scanned: Vec<String>,
     pub cluster: String,
     pub scanned_at: u64,
+    /// "grok" if explanations were reworded by the LLM, else "rules".
+    pub copy_by: String,
 }
 
 #[derive(Deserialize)]

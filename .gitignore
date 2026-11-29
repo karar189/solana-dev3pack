@@ -18,3 +18,4 @@ apps/bait-site/dist/
 apps/bait-site/admin-keypair.devnet.json
 target/deploy/*-keypair.json
 .config
+services/scan/.env

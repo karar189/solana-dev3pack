@@ -20,3 +20,5 @@ hex = "0.4"
 [[bin]]
 name = "scout-scan"
 path = "src/main.rs"
+
+[workspace]

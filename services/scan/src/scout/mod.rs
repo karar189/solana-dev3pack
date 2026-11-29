@@ -85,6 +85,15 @@ pub async fn crawl(client: &reqwest::Client, page: &Url) -> Result<Crawl, String
     Ok(Crawl { origin: page.origin().ascii_serialization(), files, addresses, corpus })
 }
 
+/// Fold extra rendered text (e.g. a Firecrawl scrape) into an existing crawl:
+/// collect any new addresses and append to the corpus.
+pub fn merge_text(crawl: &mut Crawl, source: &str, text: &str) {
+    collect(text, source, &mut crawl.addresses);
+    crawl.corpus.push('\n');
+    crawl.corpus.push_str(text);
+    crawl.files.push(source.to_string());
+}
+
 fn collect(text: &str, file: &str, out: &mut BTreeMap<String, String>) {
     for m in BASE58.find_iter(text) {
         let s = m.as_str();

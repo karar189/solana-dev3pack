@@ -254,8 +254,8 @@ export function ReportScreen() {
       {site.scan ? (
         <p className="sc-note">
           <Info size={14} />
-          Read {site.scan.filesScanned.length} first-party files ({site.scan.filesScanned.join(', ')}) and checked every address on{' '}
-          {site.scan.cluster}. Scout reports what a site can do, never whether its authors mean harm.
+          Read {site.scan.filesScanned.length} source{site.scan.filesScanned.length === 1 ? '' : 's'} ({site.scan.filesScanned.join(', ')}) and checked every address on {site.scan.cluster}.{' '}
+          {site.scan.copyBy === 'grok' ? 'Explanations written by Grok; ' : ''}verdicts come from fixed rules and simulation, never a model. Scout reports what a site can do, never whether its authors mean harm.
         </p>
       ) : null}
     </motion.section>

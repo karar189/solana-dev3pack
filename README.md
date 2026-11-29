@@ -72,7 +72,7 @@ See `scripts/README.md` to manage it; the web app reads reports on the Report sc
 | Web prototype | React, Tailwind v4, Framer Motion, GSAP |
 | Mobile (later) | React Native Expo → `apps/mobile` |
 | Scan service | Rust, axum, LiteSVM |
-| Crawl / LLM | Firecrawl + hosted LLM |
+| Crawl / LLM | Firecrawl (rendered scrape) + Grok/xAI (explanations) — optional, keyed server-side |
 | Storage | Supabase |
 | On-chain | Anchor (`bait_stake`, `scout_registry`), Lighthouse, Token-2022 |
 

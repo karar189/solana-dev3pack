@@ -14,6 +14,9 @@ use sha2::{Digest, Sha256};
 use url::Url;
 
 use crate::classifier;
+use crate::config::Config;
+use crate::firecrawl;
+use crate::llm;
 use crate::scout;
 use crate::simulator::{self, Rpc};
 use crate::types::{AddressInfo, AddressKind, Bucket, Counts, ScanReport, ScanRequest};
@@ -24,6 +27,7 @@ pub struct AppState {
     pub client: reqwest::Client,
     pub rpc: Rpc,
     pub cluster: String,
+    pub config: Config,
     pub reports: Mutex<HashMap<String, ScanReport>>,
 }
 
@@ -52,10 +56,20 @@ async fn scan(State(s): State<Arc<AppState>>, Json(req): Json<ScanRequest>) -> R
         _ => return err(StatusCode::BAD_REQUEST, "Enter a full http(s) URL"),
     };
 
-    let crawl = match scout::crawl(&s.client, &page).await {
+    let mut crawl = match scout::crawl(&s.client, &page).await {
         Ok(c) => c,
         Err(e) => return err(StatusCode::BAD_GATEWAY, e),
     };
+
+    // Augment with a rendered scrape for public sites (Firecrawl can't see localhost).
+    let host = page.host_str().unwrap_or_default();
+    if let Some(fc) = &s.config.firecrawl {
+        if firecrawl::reachable(host) {
+            if let Some(text) = firecrawl::scrape(&s.client, fc, page.as_str()).await {
+                scout::merge_text(&mut crawl, "firecrawl · rendered", &text);
+            }
+        }
+    }
 
     // Skip the user's own address — it is not a property of the site.
     let candidates: Vec<(String, String)> = crawl
@@ -119,8 +133,24 @@ async fn scan(State(s): State<Arc<AppState>>, Json(req): Json<ScanRequest>) -> R
         addresses.push(AddressInfo { address: addr.clone(), kind, label, upgrade_authority, found_in: file.clone() });
     }
 
-    let findings = classifier::classify(&page, &addresses, &crawl.corpus);
-    let (verdict, header) = classifier::header(&findings);
+    let mut findings = classifier::classify(&page, &addresses, &crawl.corpus);
+    let (verdict, mut header) = classifier::header(&findings);
+
+    // Grok copy pass: reword explanations + header. Buckets stay rule-decided.
+    let mut copy_by = "rules";
+    if let Some(llm_cfg) = &s.config.llm {
+        if let Some(p) = llm::polish(&s.client, llm_cfg, host, &findings).await {
+            for f in findings.iter_mut() {
+                if let Some(text) = p.explanations.get(&f.id) {
+                    f.explanation = text.clone();
+                }
+            }
+            if let Some(h) = p.header {
+                header = h;
+            }
+            copy_by = "grok";
+        }
+    }
     let counts = Counts {
         safe: findings.iter().filter(|f| f.bucket == Bucket::Safe).count(),
         caution: findings.iter().filter(|f| f.bucket == Bucket::Caution).count(),
@@ -142,6 +172,7 @@ async fn scan(State(s): State<Arc<AppState>>, Json(req): Json<ScanRequest>) -> R
         files_scanned: crawl.files,
         cluster: s.cluster.clone(),
         scanned_at: now,
+        copy_by: copy_by.to_string(),
     };
     s.reports.lock().unwrap().insert(id, report.clone());
     Json(report).into_response()

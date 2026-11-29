@@ -33,6 +33,7 @@ export type ScanReport = {
   filesScanned: string[]
   cluster: string
   scannedAt: number
+  copyBy: 'rules' | 'grok'
 }
 
 export async function scanSite(url: string, publicKey?: string): Promise<ScanReport> {
