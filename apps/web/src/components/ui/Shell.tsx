@@ -1,7 +1,9 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import { Compass, EyeOff, FileSearch, Info, Lock, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Compass, EyeOff, FileSearch, Lock, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { ScoutMark } from './Logo'
 import { useScrollReset } from './useScrollReset'
+import { useSession } from '../../lib/wallet/session'
+import { shortAddress } from '../../lib/solana/connection'
 
 const tabs: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/wallet', label: 'Wallet', icon: Wallet },
@@ -25,27 +27,37 @@ export function AppBrand() {
 /** Main tabbed app: top app bar, scrolling content, bottom tab bar. */
 export function Shell() {
   const scrollRef = useScrollReset<HTMLDivElement>()
+  const { status, keypair, lock } = useSession()
+  const navigate = useNavigate()
+
+  if (status === 'loading') return <div className="sc-scroll" />
+  if (status === 'no-vault') return <Navigate to="/onboarding" replace />
+  if (status === 'locked' || !keypair) return <Navigate to="/unlock" replace />
 
   return (
     <>
       <header className="sc-appbar">
         <AppBrand />
         <div className="sc-appbar-right">
-          <span className="sc-network">
+          <span className="sc-network" title={keypair.publicKey.toBase58()}>
             <span />
-            DEVNET
+            {shortAddress(keypair.publicKey.toBase58())}
           </span>
-          <Link to="/unlock" className="sc-round-btn" aria-label="Lock wallet">
+          <button
+            className="sc-round-btn"
+            aria-label="Lock wallet"
+            onClick={() => {
+              lock()
+              navigate('/unlock')
+            }}
+          >
             <Lock size={15} />
-          </Link>
+          </button>
         </div>
       </header>
 
       <div className="sc-scroll" ref={scrollRef}>
         <div className="sc-content">
-          <p className="sc-demo-pill">
-            <Info size={11} /> SAMPLE DATA · NOT LIVE DEVNET
-          </p>
           <Outlet />
           <footer className="sc-footer">
             <span>SCOUT WALLET · SOLANA DEV3PACK</span>

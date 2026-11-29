@@ -20,14 +20,20 @@ docs/                 PRD notes
 scripts/              Mint / ops notes
 ```
 
-## Quick start (web scaffold)
+## Quick start
 
 ```sh
 npm install
-npm run dev
+npm run dev:scan   # scan service  → http://127.0.0.1:8787  (Rust)
+npm run dev:bait   # bait dApp     → http://127.0.0.1:5175
+npm run dev        # Scout wallet  → http://127.0.0.1:5174
 ```
 
-Opens at http://127.0.0.1:5174/
+Devnet only. The RPC faucet is closed on devnet — fund wallets at https://faucet.solana.com.
+
+**Website guard demo:** create a wallet → get devnet SOL → Browse → open the bait site
+(it is scanned first) → Connect → *Stake* (caution: pays a hard-coded address) →
+*Claim rewards* (danger: simulation shows it empties your balance) → Report.
 
 ## Features (priority)
 
@@ -48,6 +54,16 @@ Opens at http://127.0.0.1:5174/
 8. Confidential send  
 9. Registry + cache  
 10. Hosted build  
+
+## Deployed on devnet
+
+| Program | Address | Status |
+|---------|---------|--------|
+| `scout_registry` | `4soBt53vW2VLNEW8BgesQ8XSkwiRrAZfj4dd3kavjZtf` | deployed + initialized, 2 reports published |
+| `bait_stake` | — | not deployed (demo drain uses a system transfer) |
+
+Registry PDA `MCADfH2fM8W1dRjsntDZ6mBjQM25xVKBCPtncZ7mZmP`, authority `6XByMfCK…o1Nk`.
+See `scripts/README.md` to manage it; the web app reads reports on the Report screen.
 
 ## Stack notes
 

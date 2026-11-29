@@ -11,6 +11,11 @@
     "dev:web": "npm --prefix apps/web run dev",
     "dev:bait": "npm --prefix apps/bait-site run dev",
     "build": "npm --prefix apps/web run build",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev:scan": "cargo run --manifest-path services/scan/Cargo.toml"
+  },
+  "devDependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "tsx": "^4.23.15"
   }
 }

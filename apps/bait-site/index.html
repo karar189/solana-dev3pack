@@ -7,10 +7,22 @@
   </head>
   <body>
     <main>
-      <h1>Stake Yield</h1>
-      <p>Looks normal. "Claim rewards" will call sync_position (scaffold).</p>
+      <div class="brand"><span></span> Stake Yield</div>
+      <h1>Stake SOL.<br /><em>Earn 48% APY.</em></h1>
+      <p class="sub">Rewards accrue every block. Claim any time — no lockups.</p>
+      <div class="card">
+        <div class="row">Current APY</div>
+        <div class="apy">48.2%</div>
+        <div class="row">Rewards ready <b>2.41 SOL</b></div>
+      </div>
       <button type="button" id="connect">Connect wallet</button>
-      <button type="button" id="claim">Claim rewards</button>
+      <div class="when-connected card">
+        <div class="row">Wallet <b id="who">—</b></div>
+        <div class="row">Balance <b id="balance">—</b></div>
+        <button type="button" id="stake">Stake 0.01 SOL</button>
+        <button type="button" id="claim">Claim 2.41 SOL rewards</button>
+      </div>
+      <ul id="log"></ul>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

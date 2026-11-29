@@ -1,104 +1,107 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight, OctagonAlert, UserRoundCog } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, CheckCircle2, Skull } from 'lucide-react'
+import { Keypair, SystemProgram } from '@solana/web3.js'
 import { pageMotion } from '../../lib/motion'
-import { PageHeading, Status } from '../../components/ui/PageHeading'
+import { PageHeading } from '../../components/ui/PageHeading'
+import { GuardReview } from '../../components/signing/GuardReview'
+import { useSession } from '../../lib/wallet/session'
+import { buildTransaction } from '../../lib/solana/guard'
+import { connection, explorerTx, shortAddress } from '../../lib/solana/connection'
 
-const CONFIRM_PHRASE = 'I understand'
-
-const diffs = [
-  { label: 'SOL', icon: ArrowDownRight, value: '−42.18 SOL', tone: 'neg' },
-  { label: 'USDC', icon: ArrowDownRight, value: '−1,250.00 USDC', tone: 'neg' },
-  { label: 'Token account owner', icon: UserRoundCog, value: 'you → 9Ab3…kQ2', tone: 'neg' },
-  { label: 'Rewards promised by site', icon: ArrowUpRight, value: '+0.00 (none in sim)', tone: 'muted' },
-]
-
-/** Simulate → explain → approve / block. */
+/** Wallet-initiated requests (Send, drain demo). Site requests are reviewed in the browser. */
 export function SigningGuardScreen() {
-  const [typed, setTyped] = useState('')
-  const unlocked = typed.trim().toLowerCase() === CONFIRM_PHRASE.toLowerCase()
+  const { keypair, pending, requestSignature, clearPending, recordGuard } = useSession()
+  const navigate = useNavigate()
+  const [signature, setSignature] = useState<string | null>(null)
+  const [demoBusy, setDemoBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const user = keypair!.publicKey
+
+  /** Builds a real transaction that would move ~all SOL to a throwaway address. */
+  const simulateDrain = async () => {
+    setDemoBusy(true)
+    setError(null)
+    setSignature(null)
+    try {
+      const balance = await connection.getBalance(user)
+      if (balance < 50_000_000) {
+        setError('This wallet needs at least 0.05 devnet SOL first — get some from the faucet on Wallet home.')
+        return
+      }
+      const thief = Keypair.generate().publicKey
+      const built = await buildTransaction(user, [
+        SystemProgram.transfer({ fromPubkey: user, toPubkey: thief, lamports: balance - 1_000_000 }), // leaves 0.001 SOL for the fee
+      ])
+      requestSignature({ ...built, title: 'Claim your airdrop', origin: 'Demo · drain transaction', returnTo: '/signing' })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not build the demo transaction.')
+    } finally {
+      setDemoBusy(false)
+    }
+  }
+
+  if (pending) {
+    return (
+      <motion.section {...pageMotion}>
+        <PageHeading eyebrow="Signature request" title={pending.title} />
+        <GuardReview
+          key={pending.blockhash + pending.title}
+          request={pending}
+          keypair={keypair!}
+          onSigned={(sig) => {
+            recordGuard('signed')
+            setSignature(sig)
+            clearPending()
+          }}
+          onBlocked={() => {
+            recordGuard('blocked')
+            const back = pending.returnTo
+            clearPending()
+            navigate(back)
+          }}
+        />
+      </motion.section>
+    )
+  }
 
   return (
     <motion.section {...pageMotion}>
       <PageHeading
         eyebrow="Feature 1 · Signing guard"
         title="Signing guard"
-        lede="Every transaction runs on a fork first. You see what actually changes, not what the site says will."
-        action={<Status tone="danger">Blocked by default</Status>}
+        lede="Every transaction is simulated on devnet before you sign. You see what actually changes, not what the site says will."
       />
-
-      <div className="sc-grid-2">
-        <div className="sc-card">
-          <div className="sc-card-head">
-            <span className="sc-live-dot" />
-            SIMULATED ON FORK · SLOT 312,448,190
-            <span>bait_stake::claim</span>
-          </div>
-          <div className="sc-card-body">
-            <p className="sc-eyebrow">Balance & ownership diff</p>
-            <dl className="sc-diff">
-              {diffs.map(({ label, icon: Icon, value, tone }) => (
-                <div key={label}>
-                  <dt>
-                    <Icon size={14} /> {label}
-                  </dt>
-                  <dd className={tone === 'neg' ? 'sc-neg' : 'muted'}>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <dl className="sc-diff" style={{ marginTop: 8 }}>
-              <div>
-                <dt>Scout-pass drift check</dt>
-                <dd>
-                  <Status tone="caution">changed since scan</Status>
-                </dd>
-              </div>
-              <div style={{ borderBottom: 0 }}>
-                <dt>Lighthouse assertions</dt>
-                <dd>
-                  <Status tone="accent">3 attached</Status>
-                </dd>
-              </div>
-            </dl>
+      {signature ? (
+        <div className="sc-verdict is-safe" style={{ marginBottom: 22 }}>
+          <span className="sc-verdict-mark">
+            <CheckCircle2 size={18} />
+          </span>
+          <div>
+            <strong>Signed and confirmed.</strong>
+            <p>
+              <a className="sc-text-link" href={explorerTx(signature)} target="_blank" rel="noreferrer">
+                {shortAddress(signature, 8)} <ArrowUpRight size={12} />
+              </a>
+            </p>
           </div>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div className="sc-verdict is-danger">
-            <span className="sc-verdict-mark">
-              <OctagonAlert size={18} />
-            </span>
-            <div>
-              <strong>This transaction empties your wallet.</strong>
-              <p>
-                It moves all SOL and USDC to an address you have never used and hands ownership of
-                your token account to it.
-              </p>
-            </div>
-          </div>
-
-          <div className="sc-field">
-            <label htmlFor="confirm">Type “{CONFIRM_PHRASE}” to sign anyway</label>
-            <input
-              id="confirm"
-              className="sc-input"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              placeholder={CONFIRM_PHRASE}
-              autoComplete="off"
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button className="sc-btn sc-btn-secondary sc-btn-hard" style={{ flex: 1 }}>
-              Block & close
-            </button>
-            <button className="sc-btn sc-btn-danger" disabled={!unlocked} style={{ flex: 1 }}>
-              Sign anyway
-            </button>
-          </div>
-        </div>
+      ) : null}
+      <div className="sc-panel" style={{ fontSize: 12, lineHeight: 1.7 }}>
+        No signature request right now. Start one from <Link className="sc-text-link" to="/send">Send</Link>, open a
+        site in <Link className="sc-text-link" to="/browser">Browse</Link>, or see what Scout does with a malicious
+        transaction:
       </div>
+      <button
+        className="sc-btn sc-btn-secondary sc-btn-hard"
+        style={{ width: '100%', marginTop: 16 }}
+        onClick={() => void simulateDrain()}
+        disabled={demoBusy}
+      >
+        <Skull size={15} /> {demoBusy ? 'Building…' : 'Simulate a drain transaction'}
+      </button>
+      {error ? <p className="sc-note sc-neg">{error}</p> : null}
     </motion.section>
   )
 }

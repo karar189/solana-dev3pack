@@ -13,6 +13,7 @@ export function ConfidentialSendScreen() {
 
   return (
     <motion.section {...pageMotion}>
+      <p className="sc-demo-pill">PREVIEW · SAMPLE DATA — NEEDS THE TOKEN-2022 TEST MINT</p>
       <PageHeading
         eyebrow="Feature 4 · Confidential send"
         title="Confidential send"

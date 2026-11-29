@@ -1,7 +1,7 @@
 [package]
 name = "scout_registry"
 version = "0.1.0"
-description = "Optional on-chain scan report registry"
+description = "On-chain scan report registry for Scout"
 edition = "2021"
 
 [lib]
@@ -9,9 +9,11 @@ crate-type = ["cdylib", "lib"]
 name = "scout_registry"
 
 [features]
-no-entrypoint = []
-cpi = ["no-entrypoint"]
 default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
-# Anchor deps pinned when implementing
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }

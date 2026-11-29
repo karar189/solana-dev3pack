@@ -1215,3 +1215,143 @@
   gap: 6px;
 }
 
+
+/* ---------- Live-app helpers ---------- */
+button.sc-text-link {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sc-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+.sc-balance-bottom > a {
+  color: var(--ink);
+}
+.sc-balance-bottom > button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.sc-spin {
+  animation: sc-spin 0.9s linear infinite;
+}
+@keyframes sc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+a.sc-row {
+  color: inherit;
+}
+
+/* ---------- dApp browser ---------- */
+.sc-icon-plain {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  padding: 2px;
+  color: inherit;
+}
+.sc-icon-plain:disabled {
+  opacity: 0.5;
+}
+.sc-scanbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.sc-scanbar > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sc-connected {
+  font: 9px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.5px;
+  color: var(--scout-safe);
+}
+.sc-pulse {
+  animation: sc-blink 0.6s infinite alternate;
+}
+.sc-frame {
+  border: 1.5px solid var(--ink);
+  height: 470px;
+  background: white;
+  overflow: hidden;
+}
+.sc-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ---------- Bottom sheet (stays inside the phone on desktop) ---------- */
+@media (min-width: 600px) and (min-height: 640px) {
+  .sc-phone {
+    transform: translateZ(0);
+  }
+}
+.sc-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(25, 23, 29, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+.sc-sheet-panel {
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  background: var(--ivory);
+  border-top: 1.5px solid var(--ink);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 18px 30px;
+  scrollbar-width: none;
+}
+.sc-sheet-panel::-webkit-scrollbar {
+  display: none;
+}
+.sc-sheet-grip {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #cfc9d6;
+  margin: 0 auto 16px;
+}
+
+/* ---------- Site chips (report) ---------- */
+.sc-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 18px;
+  scrollbar-width: none;
+}
+.sc-chips button {
+  flex: 0 0 auto;
+  border: 1px solid var(--ink);
+  background: transparent;
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  font: 10px 'IBM Plex Mono', monospace;
+}
+.sc-chips button.is-active {
+  background: var(--yellow);
+}
