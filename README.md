@@ -1,79 +1,75 @@
 # Scout
 
-Solana wallet that shows what a website can do to your wallet **before** you sign.
-AI finds and explains; simulation proves. Reports capability, never intent.
+**Before you sign, see everything a site can do to your wallet.**  
+Proven by running it on a fork — not guessed by AI.
 
-> Working name. Scaffold only — feature code lands in build-order steps.
+Scout is a Solana wallet (web prototype → Android / Seeker) that maps what a dApp’s programs can do to *this* wallet before the first signature. AI finds and explains; simulation classifies. We report **capability**, never intent.
+
+> *Look first. Sign second.*
+
+## Demo (local)
+
+```sh
+npm install
+npm run dev:scan   # http://127.0.0.1:8787
+npm run dev:bait   # http://127.0.0.1:5175
+npm run dev        # http://127.0.0.1:5174
+```
+
+Devnet only. Fund wallets at https://faucet.solana.com.
+
+1. Create a wallet → fund with SOL  
+2. **Browse** → open the bait site (scanned first)  
+3. Connect → *Stake* (caution) → *Claim rewards* (danger: empties balance)  
+4. Open **Report** for the three-bucket verdict  
+5. Try a decoy PIN unlock and confidential send  
+
+Screenshots: [`submission/`](./submission/)
+
+## Features
+
+| # | Feature | What you get |
+|---|---------|--------------|
+| 1 | **Signing guard** | Every tx simulated on a fork, explained in plain words, blocked if dangerous or drifted from the scout pass |
+| 2 | **Scout scan** | Safe / caution / danger report before the first signature |
+| 3 | **Decoy PINs** | Each PIN opens a different wallet (BIP39 passphrase) — no wrong-PIN screen |
+| 4 | **Confidential send** | Token-2022 confidential transfers (amount hidden; sender/receiver visible) |
+
+## On-chain (devnet)
+
+| Program | Address |
+|---------|---------|
+| `scout_registry` | `4soBt53vW2VLNEW8BgesQ8XSkwiRrAZfj4dd3kavjZtf` |
+| Registry PDA | `MCADfH2fM8W1dRjsntDZ6mBjQM25xVKBCPtncZ7mZmP` |
+
+`bait_stake` is not required for the live demo — the bait site’s drain path is a system transfer that the signing guard catches. Manage the registry with `npx tsx scripts/registry.ts` (see `scripts/README.md`).
+
+## How it works
+
+1. **Crawl + scout pass** — Firecrawl + agent load the site with your public address (never your keys) and capture requested txs.  
+2. **Simulate** — Rust scan service runs txs / instructions on a LiteSVM fork of your wallet.  
+3. **Classify** — Fixed rules → safe / caution / danger. LLM only writes the explanation.  
+4. **Sign** — Real signature is re-checked against the scout map; danger needs typed confirm.
 
 ## Repo layout
 
 ```
-apps/web              React + Vite + Tailwind + GSAP + Framer Motion (UI scaffold)
-apps/bait-site        One-page drain demo site (pairs with bait_stake)
-apps/mobile           Expo / RN placeholder (Seeker + Android later)
-packages/shared       Shared report / simulate types
-services/scan         Rust axum + LiteSVM scan service
-programs/bait_stake   Hidden-drain staking fixture
-programs/scout_registry  Optional on-chain report registry
+apps/web              Scout wallet UI (React, Tailwind, GSAP, Framer Motion)
+apps/bait-site        Drain demo dApp
+apps/mobile           Expo / Seeker placeholder
+packages/shared       Shared report types
+services/scan         Rust axum + LiteSVM scan API
+programs/scout_registry   On-chain report registry (deployed)
+programs/bait_stake       Hidden-drain staking fixture
 supabase/             Report cache migrations
-docs/                 PRD notes
-scripts/              Mint / ops notes
+submission/           Demo screenshots + banners
 ```
 
-## Quick start
+## Stack
 
-```sh
-npm install
-npm run dev:scan   # scan service  → http://127.0.0.1:8787  (Rust)
-npm run dev:bait   # bait dApp     → http://127.0.0.1:5175
-npm run dev        # Scout wallet  → http://127.0.0.1:5174
-```
+React · TypeScript · Tailwind · Framer Motion · GSAP · Rust / axum · LiteSVM · Firecrawl · Grok/xAI · Supabase · Anchor · Token-2022 · Solana Mobile / Seeker
 
-Devnet only. The RPC faucet is closed on devnet — fund wallets at https://faucet.solana.com.
+## Pitch Q&A
 
-**Website guard demo:** create a wallet → get devnet SOL → Browse → open the bait site
-(it is scanned first) → Connect → *Stake* (caution: pays a hard-coded address) →
-*Claim rewards* (danger: simulation shows it empties your balance) → Report.
-
-## Features (priority)
-
-1. **Signing guard** — fork simulate, explain, block drift / danger
-2. **Scout scan** — three-bucket site report before first signature
-3. **Decoy PINs** — PIN = BIP39 passphrase; no wrong-PIN screen
-4. **Confidential send** — Token-2022 confidential transfers (test mint)
-
-## Build order
-
-1. Bait program + bait site  
-2. Simulate endpoint  
-3. Wallet shell  
-4. dApp browser + signing guard  
-5. Report screen  
-6. Program fuzzer  
-7. Scout pass (Firecrawl + agent)  
-8. Confidential send  
-9. Registry + cache  
-10. Hosted build  
-
-## Deployed on devnet
-
-| Program | Address | Status |
-|---------|---------|--------|
-| `scout_registry` | `4soBt53vW2VLNEW8BgesQ8XSkwiRrAZfj4dd3kavjZtf` | deployed + initialized, 2 reports published |
-| `bait_stake` | — | not deployed (demo drain uses a system transfer) |
-
-Registry PDA `MCADfH2fM8W1dRjsntDZ6mBjQM25xVKBCPtncZ7mZmP`, authority `6XByMfCK…o1Nk`.
-See `scripts/README.md` to manage it; the web app reads reports on the Report screen.
-
-## Stack notes
-
-| Layer | Choice |
-|-------|--------|
-| Web prototype | React, Tailwind v4, Framer Motion, GSAP |
-| Mobile (later) | React Native Expo → `apps/mobile` |
-| Scan service | Rust, axum, LiteSVM |
-| Crawl / LLM | Firecrawl (rendered scrape) + Grok/xAI (explanations) — optional, keyed server-side |
-| Storage | Supabase |
-| On-chain | Anchor (`bait_stake`, `scout_registry`), Lighthouse, Token-2022 |
-
-Pitch: *Before you sign, see everything this site can do to your wallet. Proven by running it, not guessed by AI.*
+**How is this different from a wallet transaction preview?**  
+A preview shows *one* transaction at signing time. Scout maps what the site’s programs *can* do before any signature, then blocks a real tx that doesn’t match that map.
